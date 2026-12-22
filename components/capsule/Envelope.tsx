@@ -43,6 +43,7 @@ export function Envelope({ count }: { count: number }) {
         goal.trim(),
         envelope.current.getBoundingClientRect(),
       );
+      stopJingle(); // a tap can end the flight early, and then there is nothing to swoosh
     } catch (error) {
       console.warn("Skipped the paper plane", error);
     } finally {

@@ -8,6 +8,14 @@ const form = (page: Page) =>
 // On all the trees. Only the ones on the center tree can be tapped.
 const ornaments = (page: Page) => page.locator('[id^="ornament-"]');
 
+/** The sounds you can hear right now. */
+const playing = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("audio")]
+      .filter((player) => !player.paused && player.currentTime > 0)
+      .map((player) => new URL(player.src).pathname),
+  );
+
 atEverySize((size, tap) => {
   // Each size uses its own two choices, so there is only one ornament of each kind to find.
   const NOTES =
@@ -144,20 +152,35 @@ atEverySize((size, tap) => {
 
   test("hanging plays a jingle, then the song goes on", async ({ page }) => {
     test.skip(size !== "computer");
-    const playing = () =>
-      page.evaluate(() =>
-        [...document.querySelectorAll("audio")]
-          .filter((player) => !player.paused && player.currentTime > 0)
-          .map((player) => new URL(player.src).pathname),
-      );
     await page.goto("/");
     await tap(openForm(page)); // the first tap starts the song
-    await expect.poll(playing).toEqual(["/music/we-wish-you.mp3"]);
+    await expect.poll(() => playing(page)).toEqual(["/music/we-wish-you.mp3"]);
     await form(page).getByLabel("Your message").fill("Hello with a jingle");
     await tap(form(page).getByRole("button", { name: "Hang it" }));
-    await expect.poll(playing).toEqual(["/music/hang.mp3"]);
+    await expect.poll(() => playing(page)).toEqual(["/music/hang.mp3"]);
     await expect(form(page)).toBeHidden();
-    await expect.poll(playing).toEqual(["/music/we-wish-you.mp3"]);
+    await expect.poll(() => playing(page)).toEqual(["/music/we-wish-you.mp3"]);
+  });
+
+  test("hanging plays its jingle with the music off, and the music stays off", async ({
+    page,
+  }) => {
+    test.skip(size !== "computer");
+    await page.goto("/");
+    const button = page.getByRole("button", { name: "Christmas music" });
+    await tap(button);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await tap(button);
+    await tap(openForm(page));
+    await form(page).getByLabel("Your message").fill("Hello without the song");
+    await tap(form(page).getByRole("button", { name: "Hang it" }));
+    await expect.poll(() => playing(page)).toEqual(["/music/hang.mp3"]);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await expect(form(page)).toBeHidden();
+    await expect.poll(() => playing(page)).toEqual([]);
+    await page.waitForTimeout(500); // the song would come back just after the jingle
+    expect(await playing(page)).toEqual([]);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
   });
 });
 

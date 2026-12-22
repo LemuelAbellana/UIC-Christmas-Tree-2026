@@ -9,6 +9,14 @@ import {
 
 const count = (page: Page) => page.getByText(/\d+\s*goals? in the capsule/);
 
+/** The sounds you can hear right now. */
+const playing = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("audio")]
+      .filter((player) => !player.paused && player.currentTime > 0)
+      .map((player) => new URL(player.src).pathname),
+  );
+
 atEverySize((size, tap) => {
   /** Seals a goal from this address and checks that the count went up by one. */
   async function seal(page: Page, address: string, goal: string) {
@@ -50,25 +58,40 @@ atEverySize((size, tap) => {
 
   if (size === "computer")
     test("sealing plays a jingle, then the song goes on", async ({ page }) => {
-      const playing = () =>
-        page.evaluate(() =>
-          [...document.querySelectorAll("audio")]
-            .filter((player) => !player.paused && player.currentTime > 0)
-            .map((player) => new URL(player.src).pathname),
-        );
       await page.goto("/");
       const goalBox = page.getByLabel("Your goal for next year");
       await tap(goalBox);
-      await expect.poll(playing).toEqual(["/music/we-wish-you.mp3"]);
+      await expect
+        .poll(() => playing(page))
+        .toEqual(["/music/we-wish-you.mp3"]);
 
       await goalBox.fill("Learn to play the bells");
       await tap(page.getByRole("button", { name: "Seal it" }));
-      await expect.poll(playing).toEqual(["/music/seal.mp3"]);
+      await expect.poll(() => playing(page)).toEqual(["/music/seal.mp3"]);
       await expect(page.getByText("Your goal is sealed")).toBeVisible();
-      // The jingle is about 9 seconds.
       await expect
-        .poll(playing, { timeout: 20_000 })
+        .poll(() => playing(page))
         .toEqual(["/music/we-wish-you.mp3"]);
+    });
+
+  if (size === "computer")
+    test("sealing plays its jingle with the music off, and the music stays off", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      const button = page.getByRole("button", { name: "Christmas music" });
+      await tap(button);
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await tap(button);
+      await page.getByLabel("Your goal for next year").fill("Enjoy the quiet");
+      await tap(page.getByRole("button", { name: "Seal it" }));
+      await expect.poll(() => playing(page)).toEqual(["/music/seal.mp3"]);
+      await expect(button).toHaveAttribute("aria-pressed", "false");
+      await expect(page.getByText("Your goal is sealed")).toBeVisible();
+      await expect.poll(() => playing(page)).toEqual([]);
+      await page.waitForTimeout(500); // the song would come back just after the jingle
+      expect(await playing(page)).toEqual([]);
+      await expect(button).toHaveAttribute("aria-pressed", "false");
     });
 
   if (size === "computer")

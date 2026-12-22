@@ -13,28 +13,33 @@ function isOff() {
 
 // The two players on the page, for startJingle and stopJingle.
 let players: { song: HTMLAudioElement; jingle: HTMLAudioElement } | undefined;
+// The song was playing when the jingle started, so it goes on afterwards.
+let songWaits = false;
 
 /**
- * Pauses the song for a short jingle (public/music/<name>.mp3). The song goes on when the jingle ends.
- * Silent if the visitor turned the music off. Call it directly in the tap: iPhones refuse sound that starts later.
+ * Plays a short jingle (public/music/<name>.mp3), also when the visitor turned the music off.
+ * A song that is playing pauses for it and goes on when it ends; a song that is off stays off.
+ * Call it directly in the tap: iPhones refuse sound that starts later.
  */
 export function startJingle(name: "hang" | "seal") {
   if (!players) return;
   const { song, jingle } = players;
-  if (song.paused && jingle.paused) return;
+  songWaits ||= !song.paused; // still true if the jingle before this one has not ended
   song.pause();
   jingle.src = `/music/${name}.mp3`;
   jingle.play().catch((error: DOMException) => {
     // "AbortError": it was stopped or started again on purpose.
-    if (error.name !== "AbortError") song.play().catch(() => {});
+    if (error.name !== "AbortError") stopJingle();
   });
 }
 
-/** Back to the song right away, when saving failed. */
+/** The jingle is over, or saving failed: back to the song, if it was playing before. */
 export function stopJingle() {
-  if (!players || players.jingle.paused) return;
+  // In another tab everything is silent. The jingle finishes when the visitor is back.
+  if (!players || document.hidden) return;
   players.jingle.pause();
-  players.song.play().catch(() => {});
+  if (songWaits) players.song.play().catch(() => {});
+  songWaits = false;
 }
 
 /** A Christmas song with an on/off button. Browsers allow sound only after a tap, so it starts with the first one ("Enter"). */
@@ -74,18 +79,21 @@ export function Music() {
       song.pause();
       jingle.pause();
       players = undefined;
+      songWaits = false;
     };
   }, []);
 
-  const showState = () =>
-    setOn(!audio.current!.paused || !jingleAudio.current!.paused);
+  // About the song only: a jingle can also play while the music is off.
+  const showState = () => setOn(!audio.current!.paused || songWaits);
 
   function toggle() {
     const song = audio.current!;
-    if (on) {
-      song.pause();
-      jingleAudio.current!.pause();
-    } else song.play().catch(() => {});
+    // Before the song starts, so they never play together.
+    jingleAudio.current!.pause();
+    songWaits = false;
+    if (on) song.pause();
+    else song.play().catch(() => {});
+    showState();
     try {
       localStorage.setItem(KEY, on ? "off" : "on");
     } catch {} // Not remembered, but it still works.
@@ -104,9 +112,7 @@ export function Music() {
       <audio
         ref={jingleAudio}
         preload="none"
-        onPlay={showState}
-        onPause={showState}
-        onEnded={() => audio.current!.play().catch(() => {})}
+        onEnded={stopJingle}
         onError={stopJingle}
       />
       <button
