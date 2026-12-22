@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FloatingCloud } from "@/components/shared/Clouds";
+import { LiveUpdates } from "@/components/shared/LiveUpdates";
 import { Pending } from "@/components/shared/Pending";
 import { GiftTag, Tiles } from "@/components/shared/Tile";
 import { AUDIENCES, isAudience } from "@/lib/audience";
 import { readBefore } from "@/lib/capsule/goal";
+import { latest } from "@/lib/latest";
 import { timeAgo } from "@/lib/time-ago";
 import { countMessages, listMessages } from "@/lib/tree/messages";
 
@@ -20,6 +22,7 @@ export default async function MessagesPage({
   const audience = isAudience(query.for) ? query.for : null;
   const active = audience ?? "all";
   const before = readBefore(query.before);
+  const version = await latest(); // first, see app/page.tsx
   const [counts, { messages, next }] = await Promise.all([
     countMessages(),
     listMessages(audience, before),
@@ -114,6 +117,7 @@ export default async function MessagesPage({
           )}
         </nav>
       )}
+      <LiveUpdates version={version} list />
     </div>
   );
 }

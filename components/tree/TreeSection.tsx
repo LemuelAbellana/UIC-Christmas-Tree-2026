@@ -20,7 +20,11 @@ export async function TreeSection({ wanted }: { wanted?: number }) {
       <h1 className="text-crimson font-display relative z-10 px-4 text-center text-[min(62px,16vw)] leading-[0.95] font-normal sm:text-[88px]">
         UIC Christmas Tree
       </h1>
-      <TreeStage {...shown} wanted={wanted} left={left} />
+      <TreeStage
+        {...shown}
+        wanted={wanted && wanted <= shown.trees ? wanted : undefined}
+        left={left}
+      />
     </section>
   );
 }

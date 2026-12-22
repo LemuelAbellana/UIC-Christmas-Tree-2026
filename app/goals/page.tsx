@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FloatingCloud } from "@/components/shared/Clouds";
+import { LiveUpdates } from "@/components/shared/LiveUpdates";
 import { Pending } from "@/components/shared/Pending";
 import { PaperNote, Tiles } from "@/components/shared/Tile";
 import { readBefore } from "@/lib/capsule/goal";
 import { countGoals, listGoals } from "@/lib/capsule/goals";
+import { latest } from "@/lib/latest";
 import { timeAgo } from "@/lib/time-ago";
 
 export const metadata: Metadata = { title: "All Goals" };
@@ -12,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function GoalsPage({ searchParams }: PageProps<"/goals">) {
   const before = readBefore((await searchParams).before);
+  const version = await latest(); // first, see app/page.tsx
   const [count, { goals, next }] = await Promise.all([
     countGoals(),
     listGoals(before),
@@ -86,6 +89,7 @@ export default async function GoalsPage({ searchParams }: PageProps<"/goals">) {
           )}
         </nav>
       )}
+      <LiveUpdates version={version} list />
     </div>
   );
 }

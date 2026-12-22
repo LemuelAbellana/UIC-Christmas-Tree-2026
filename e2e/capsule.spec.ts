@@ -71,6 +71,59 @@ atEverySize((size, tap) => {
         .toEqual(["/music/we-wish-you.mp3"]);
     });
 
+  if (size === "computer")
+    test("someone else's new goal shows up without disturbing what you do", async ({
+      page,
+      browser,
+    }) => {
+      test.slow(); // waits for two checks
+      const goal = "Surprise everyone who is watching";
+      const draft = "Half of a goal, not done y";
+      const goalBox = page.getByLabel("Your goal for next year");
+      const scrolled = () => page.evaluate(() => scrollY);
+      await page.goto("/#time-capsule");
+      await page.evaluate(() => Object.assign(window, { sameLoad: true }));
+      const before = await numberIn(count(page));
+      await goalBox.fill(draft);
+      await page.evaluate(() =>
+        document.getElementById("our-2026")!.scrollIntoView(),
+      );
+      await expect(goalBox).not.toBeInViewport();
+      const goals = await page.context().newPage();
+      await goals.addInitScript(() => sessionStorage.setItem("welcomed", "1"));
+      await goals.goto("/goals");
+      await goals.evaluate(() => Object.assign(window, { sameLoad: true }));
+      const place = await scrolled();
+
+      const other = await browser.newContext();
+      const theirs = await other.newPage();
+      await theirs.addInitScript(() => sessionStorage.setItem("welcomed", "1"));
+      await seal(theirs, "/", goal);
+
+      // The pages look for news every 15 seconds.
+      await Promise.all([
+        expect(goals.getByText(goal)).toBeVisible({ timeout: 25_000 }),
+        page.waitForTimeout(16_000), // time for a check: nothing may change while there is a draft
+      ]);
+      expect(await numberIn(count(page))).toBe(before);
+      await expect(goalBox).toHaveValue(draft);
+      expect(Math.abs((await scrolled()) - place)).toBeLessThan(5);
+
+      await goalBox.fill("");
+      await page.evaluate(() =>
+        document.getElementById("our-2026")!.scrollIntoView(),
+      );
+      const again = await scrolled();
+      await expect
+        .poll(() => numberIn(count(page)), { timeout: 25_000 })
+        .toBe(before + 1);
+      await page.waitForTimeout(500); // a jump can come just after the new count
+      expect(Math.abs((await scrolled()) - again)).toBeLessThan(5);
+      for (const open of [page, goals])
+        expect(await open.evaluate(() => "sameLoad" in window)).toBe(true);
+      await other.close();
+    });
+
   test.describe("full motion", () => {
     test.use({ reducedMotion: "no-preference" });
 

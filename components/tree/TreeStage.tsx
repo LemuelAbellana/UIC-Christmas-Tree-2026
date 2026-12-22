@@ -107,6 +107,16 @@ export function TreeStage({
   const newIsUp = newOne !== undefined;
   const newY = newOne?.spot[1];
 
+  // The page updates itself. When so many new trees came that the one in the center is no longer
+  // loaded with its neighbors, go to the newest ones.
+  const [lastStart, setLastStart] = useState(start);
+  if (lastStart !== start) {
+    setLastStart(start);
+    if (wanted === undefined && Math.abs(stepsTo(center, start, total)) > 1) {
+      setOpen(undefined);
+      setCenter(start);
+    }
+  }
   // Its tree comes to the center, once.
   const [broughtId, setBroughtId] = useState<number>();
   if (newOne && broughtId !== newOne.id) {

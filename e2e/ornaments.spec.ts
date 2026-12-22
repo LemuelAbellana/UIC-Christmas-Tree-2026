@@ -160,3 +160,34 @@ atEverySize((size, tap) => {
     await expect.poll(playing).toEqual(["/music/we-wish-you.mp3"]);
   });
 });
+
+// Last in this file: "hang two" needs each kind of ornament to be there only once.
+test("someone else's new ornament shows up on open pages by itself", async ({
+  page,
+  browser,
+}) => {
+  const body = "Hello to everyone who is watching";
+  await page.goto("/");
+  await page.evaluate(() => Object.assign(window, { sameLoad: true }));
+  const before = await ornaments(page).count();
+  const messages = await page.context().newPage();
+  await messages.addInitScript(() => sessionStorage.setItem("welcomed", "1"));
+  await messages.goto("/messages");
+  await messages.evaluate(() => Object.assign(window, { sameLoad: true }));
+
+  const other = await browser.newContext();
+  const theirs = await other.newPage();
+  await theirs.addInitScript(() => sessionStorage.setItem("welcomed", "1"));
+  await theirs.goto("/");
+  await openForm(theirs).click();
+  await form(theirs).getByLabel("Your message").fill(body);
+  await form(theirs).getByRole("button", { name: "Hang it" }).click();
+  await expect(form(theirs)).toBeHidden();
+
+  // The pages look for news every 15 seconds.
+  await expect(ornaments(page)).toHaveCount(before + 1, { timeout: 25_000 });
+  await expect(messages.getByText(body)).toBeVisible({ timeout: 25_000 });
+  for (const open of [page, messages])
+    expect(await open.evaluate(() => "sameLoad" in window)).toBe(true);
+  await other.close();
+});
