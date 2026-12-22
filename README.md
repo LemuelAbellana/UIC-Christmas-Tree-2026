@@ -1,23 +1,94 @@
-# UIC Christmas Tree 2026
+# 🎄 UIC Christmas Tree 2026
 
-A holiday site for the University of the Immaculate Conception by GDG on Campus UIC and USG. What it does and how it looks: `CONCEPT-2026.md`.
+A holiday website for the University of the Immaculate Conception, made together by **Google Developer Groups on Campus UIC** and the **University Student Government**.
 
-For local development only.
+Visitors can hang a message on a shared Christmas tree, look back at the year's events, and write a goal for next year.
 
-## Run it
+> This project is for local development only. It is not set up for going online.
 
-1. In DBeaver, create a database named `uic_christmas_tree` and run `db/schema.sql`, then `db/events.sql`.
-2. Create `.env.local` with `DATABASE_URL=postgres://USERNAME:PASSWORD@localhost:5432/uic_christmas_tree`
-3. `npm install`, then `npm run dev`, and open http://localhost:3000.
+## What's on the site
 
-`npm run check` runs every check. To hide a message or goal, set its `hidden` column to `true` in DBeaver. The blocked words are in `lib/bad-words.ts`.
+| Part | Address | What it does |
+| --- | --- | --- |
+| Christmas trees | `/` | Hang an ornament with a message for a mentor, a friend, yourself or UIC. Each tree holds 60, and a new tree appears when the last one is full. |
+| Our 2026 | `/` | A timeline of the year's events with photos. Visitors can mark "I was there". |
+| Time capsule | `/` | Write a goal for next year. Everyone can read the goals right away. |
+| All Messages | `/messages` | Every message, sorted by who it is for. |
+| All Goals | `/goals` | Every goal, newest first. |
+| People Behind | `/people` | The people who made the site. |
 
-To change an event, edit `db/events.json`, run `node scripts/prepare-events.mjs`, then run `db/events.sql` again. It needs the original photos in Downloads. `db/events.json` is only on the owner's computer; it is not in git.
+Nobody needs an account. Each browser can hang 2 ornaments in total.
 
-## Browser tests
+## Built with
 
-They click through the whole site at phone, iPad and computer size in Chrome. **Every run empties the messages, goals and votes of its database**, so it needs its own one and refuses any name that does not end in `_test`.
+- [Next.js 16](https://nextjs.org) and React 19, written in TypeScript
+- Tailwind CSS 4 for the styling
+- PostgreSQL for the data, with plain SQL
+- three.js for the 3D moments
 
-1. In DBeaver, create a database called `uic_christmas_tree_test` and run `db/schema.sql`, then `db/events.sql` in it.
-2. `npm run build`
-3. `E2E_DATABASE_URL="postgres://USERNAME:PASSWORD@localhost:5432/uic_christmas_tree_test" npm run e2e`
+## Set it up
+
+You need [Node.js](https://nodejs.org) 22 or newer, [PostgreSQL](https://www.postgresql.org), and a database app such as [DBeaver](https://dbeaver.io).
+
+1. **Create the database.** In DBeaver, create a database named `uic_christmas_tree`. Run `db/schema.sql` in it first, then `db/events.sql`.
+
+2. **Add your database login.** Create a file named `.env.local` in the project folder with this line, using your own username and password:
+
+   ```bash
+   DATABASE_URL=postgres://USERNAME:PASSWORD@localhost:5432/uic_christmas_tree
+   ```
+
+   Git ignores this file, so your password stays on your computer.
+
+3. **Install and start.**
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+4. Open <http://localhost:3000>.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the site and updates it as you edit |
+| `npm run check` | Checks types, code style and formatting, then runs the unit tests and a build. Run it before you commit. |
+| `npm run test` | Runs only the unit tests |
+| `npm run format` | Tidies the formatting of the code |
+| `npm run build` | Makes the finished version of the site |
+| `npm run start` | Runs that finished version |
+
+## Common changes
+
+**Hide a message or goal.** In DBeaver, set its `hidden` column to `true`. Don't delete messages: an ornament's place depends on the order they were sent, so deleting one moves the others.
+
+**Change the blocked words.** Edit `lib/bad-words.ts`.
+
+**Add or change a person.** Edit `lib/people.ts` and put the photo in `public/people/`. The steps are at the top of that file.
+
+**Change an event.** This only works on the owner's computer, because `db/events.json` and the original photos are not in git.
+
+1. Edit `db/events.json`.
+2. Run `node scripts/prepare-events.mjs`. It remakes the photos and `db/events.sql`.
+3. Run `db/events.sql` again in DBeaver. The "I was there" counts are kept.
+
+To remove an event, also delete its row in DBeaver.
+
+## Where things are
+
+```text
+app/          Pages
+components/   What you see on the pages, grouped by part of the site
+lib/          Logic, limits, and reading and saving data
+db/           SQL files for the tables and events
+public/       Photos, logos and music
+scripts/      The script that prepares the events
+```
+
+## If something goes wrong
+
+- **"DATABASE_URL is missing"**: create `.env.local` as shown in step 2, then restart the site.
+- **The page shows an error**: check that PostgreSQL is running, the login in `.env.local` is right, and both SQL files were run.
+- **Port 3000 is in use**: Next.js picks another port. Open the address it prints in the terminal.
