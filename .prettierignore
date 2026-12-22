@@ -1,0 +1,8 @@
+.next
+.claude
+graphify-out
+package-lock.json
+next-env.d.ts
+*.md
+.vitest
+test-results

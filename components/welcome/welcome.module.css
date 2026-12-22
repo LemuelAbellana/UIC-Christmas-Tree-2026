@@ -1,0 +1,86 @@
+.welcome {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background: linear-gradient(var(--color-blush), var(--color-blush-deep));
+  color: var(--color-ink);
+  text-align: center;
+}
+.welcome[open] {
+  display: flex;
+  flex-direction: column;
+}
+.welcome::backdrop {
+  background: none;
+}
+/* The page behind stays put until it is time to see it. */
+:global(html):has(.welcome[open]:not([data-entering])) {
+  overflow: hidden;
+}
+
+.words {
+  position: relative;
+  z-index: 2;
+  padding-inline: 1rem;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.words button {
+  pointer-events: auto;
+}
+.slot {
+  position: relative;
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  margin-block: 0.75rem;
+  transition: opacity 0.25s;
+}
+/* The cloud the globe stands on. */
+.nest {
+  --width: min(150cqw, 44rem, 190cqh);
+  bottom: -14%;
+  left: 50%;
+  margin-left: calc(var(--width) / -2);
+  width: var(--width);
+  filter: none !important; /* its shadow and the fade together leave thin lines */
+  mask-image: linear-gradient(#000 55%, transparent 95%);
+}
+.picture {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 0.4s,
+    scale 1s ease-in;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.4s;
+}
+.canvas:active {
+  cursor: grabbing;
+}
+
+.welcome[data-3d] .canvas {
+  opacity: 1;
+}
+.welcome[data-3d] .picture {
+  opacity: 0;
+}
+.welcome[data-entering] .words {
+  opacity: 0;
+}
+.welcome[data-entering] .picture {
+  scale: 4;
+}

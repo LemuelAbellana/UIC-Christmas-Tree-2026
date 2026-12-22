@@ -1,0 +1,68 @@
+.glow {
+  position: absolute;
+  inset: -26px -48px -36px;
+  background: radial-gradient(
+    closest-side,
+    var(--color-gold),
+    var(--color-butter) 45%,
+    transparent
+  );
+  animation: light-up 0.3s ease-out;
+}
+/* The ornament colors, switched off: mixed with the sky until the bulb is lit. */
+.unlit {
+  fill: color-mix(in srgb, var(--bulb) 72%, var(--color-blush));
+  stroke: color-mix(in srgb, var(--bulb) 70%, var(--color-berry));
+}
+.sway {
+  transform-origin: 50% 0;
+  animation: sway 0.6s ease-out;
+}
+.panel {
+  animation: light-up 0.2s ease-out;
+}
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sway {
+  30% {
+    transform: rotate(8deg);
+  }
+  65% {
+    transform: rotate(-4deg);
+  }
+}
+
+.pop {
+  animation: pop 0.5s ease-out;
+}
+.confetti {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0; /* stays hidden when motion is reduced */
+  pointer-events: none;
+  animation: confetti 0.5s ease-out;
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.05);
+  }
+}
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(200deg);
+  }
+}

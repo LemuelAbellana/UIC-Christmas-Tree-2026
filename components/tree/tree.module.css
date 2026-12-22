@@ -1,0 +1,264 @@
+/* A tree is 400 x 720 units. --tree-w is the width of the center one on the screen, --side how far the others stand from it. */
+.stage {
+  --tree-w: min(100% - 1rem, 27.5rem);
+  --side: min(38vw, 23rem);
+  position: relative;
+}
+.trees {
+  display: grid;
+  justify-items: center;
+  user-select: none;
+  touch-action: pan-y pinch-zoom; /* sideways is ours */
+  transition: translate 0.3s ease-out;
+}
+/* All trees stand in the same spot and move from there, so the browser can do it without redrawing them. */
+.tree {
+  grid-area: 1 / 1;
+  position: relative;
+  width: var(--tree-w);
+  transform-origin: 50% 95%;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.4s,
+    visibility 0.4s;
+}
+.tree[data-place="center"] {
+  z-index: 2;
+  pointer-events: none; /* so the side trees can be tapped through its empty corners */
+}
+.tree[data-place="center"] :is(.drawing path, .ornament:not(.waiting)) {
+  pointer-events: auto;
+}
+.tree[data-place="left"] {
+  z-index: 1;
+  transform: translate(calc(var(--side) * -1), -4%) scale(0.74);
+  opacity: 0.8;
+}
+.tree[data-place="right"] {
+  z-index: 1;
+  transform: translate(var(--side), -4%) scale(0.74);
+  opacity: 0.8;
+}
+/* Waiting behind the center tree */
+.tree[data-place="back"] {
+  transform: translateY(-7%) scale(0.55);
+  opacity: 0;
+  visibility: hidden;
+}
+/* The whole tree is one button while it stands at the side. */
+.bring {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.drawing {
+  display: block;
+  width: 100%;
+}
+/* A phone has no room for three full trees, so the side ones are pale shapes and only the center one is decorated. */
+@media (max-width: 47.99rem) {
+  .stage {
+    --side: 41vw;
+  }
+  .tree:is([data-place="left"], [data-place="right"]) {
+    opacity: 0.28;
+  }
+  .ornaments {
+    transition: opacity 0.4s;
+  }
+  .tree:not([data-place="center"]) .ornaments {
+    opacity: 0;
+  }
+  .tree .ball {
+    width: 56%;
+  }
+}
+@media (min-width: 77.5rem) {
+  .stage {
+    --tree-w: 28.75rem;
+  }
+}
+
+/* The round tap area. Neighbours are at least this far apart, so two never overlap. */
+.ornament {
+  position: absolute;
+  z-index: 2;
+  width: 11.8%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  outline: none;
+  touch-action: manipulation;
+}
+.ball {
+  position: relative;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 2px solid var(--color-cloud);
+  background:
+    radial-gradient(
+      circle at 65% 75%,
+      var(--shade, color-mix(in srgb, var(--color-berry) 20%, transparent)),
+      transparent 60%
+    ),
+    var(--ball);
+  box-shadow: 0 2px 5px
+    color-mix(in srgb, var(--color-berry) 70%, var(--color-ink));
+  transition:
+    scale 0.2s,
+    box-shadow 0.2s;
+}
+/* A berry shade turns green muddy. */
+.ball[data-for="uic"] {
+  --shade: color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+/* The shine dot */
+.ball::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  top: 16%;
+  width: 24%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--color-cloud);
+}
+/* A white shine can't be seen on the white ornament. */
+.ball[data-for="myself"]::after {
+  background: var(--color-peach);
+}
+.ornament[aria-expanded="true"] .ball {
+  scale: 1.2;
+  box-shadow: 0 0 14px 4px var(--color-peach);
+}
+@media (hover: hover) {
+  .ornament:hover .ball {
+    scale: 1.2;
+    box-shadow: 0 0 14px 4px var(--color-peach);
+  }
+}
+/* White and dark rings together show up on both the berry tree and the pink sky. */
+.ornament:focus-visible .ball {
+  box-shadow:
+    0 0 0 3px var(--color-cloud),
+    0 0 0 6px var(--color-ink);
+}
+
+.fresh {
+  z-index: 3;
+}
+.fresh .ball {
+  box-shadow: 0 0 20px 8px var(--color-gold);
+  animation:
+    pop 0.5s var(--pop-delay, 0.7s) ease-out backwards,
+    glow 2.5s var(--pop-delay, 0.7s) ease-in-out both;
+}
+/* Its 3D twin is still flying */
+.waiting {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The twin is already there at full size, so pop from that size at once. */
+.landed {
+  --pop-delay: 0s;
+  --pop-from: 1;
+}
+@keyframes pop {
+  from {
+    scale: var(--pop-from, 0);
+  }
+  65% {
+    scale: 1.35;
+  }
+}
+@keyframes glow {
+  20%,
+  75% {
+    box-shadow: 0 0 20px 8px var(--color-gold);
+  }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* The bubble is centered on its ornament until that would cross a screen edge. */
+.bubble {
+  --bubble-w: min(18rem, 100% - 1.5rem);
+  position: absolute;
+  z-index: 20;
+  left: clamp(
+    0.75rem,
+    var(--x) - var(--bubble-w) / 2,
+    100% - 0.75rem - var(--bubble-w)
+  );
+  bottom: calc(100% - var(--y) + 0.4rem);
+  width: var(--bubble-w);
+  max-height: 20rem;
+  overflow-y: auto;
+  scroll-margin-bottom: 1rem;
+  animation: rise 0.2s ease-out;
+}
+.tail {
+  position: absolute;
+  z-index: 21;
+  left: clamp(2rem, var(--x), 100% - 2rem);
+  bottom: calc(100% - var(--y));
+  width: 1rem;
+  height: 1rem;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: var(--color-cloud);
+  border-radius: 3px;
+  pointer-events: none;
+  animation: rise 0.2s ease-out;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The 3D moment, in front of everything */
+.flight {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  touch-action: none;
+}
+.flightCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-cloud) 92%, transparent),
+    color-mix(in srgb, var(--color-blush-deep) 72%, transparent) 70%
+  );
+}
+
+.notice {
+  animation: notice 5s ease-in-out both;
+}
+@keyframes notice {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  6%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+}

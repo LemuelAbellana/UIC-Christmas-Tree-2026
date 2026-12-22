@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-caprasimo), Georgia, serif;
+  --font-hand: var(--font-patrick-hand), var(--font-figtree), cursive;
+
+  --color-blush: #ffedeb;
+  --color-blush-deep: #fee0de;
+  --color-cloud: #ffffff;
+  --color-peach: #ffc4b9;
+  --color-peach-deep: #ffb0a9;
+  --color-crimson: #de1f48;
+  --color-berry: #b3123a;
+  --color-coral: #fb7286;
+  --color-gold: #f4b400;
+  --color-butter: #ffd873; /* highlights: count pills, where you are */
+  --color-butter-deep: #ffc845;
+  --color-green: #187a49; /* main buttons, UIC ornaments, "you were there" */
+  --color-green-deep: #0f5a34; /* pressed and hovered green, green text */
+  --color-mint: #cfeed9; /* soft green backgrounds */
+  --color-ink: #222327;
+  --color-muted: #87525d; /* helper text */
+  --color-line: #f6cfcb; /* thin borders */
+  --color-disabled: #fbe3e0;
+
+  --radius-card: 16px;
+  --radius-field: 10px;
+  --shadow-soft: 0 10px 30px rgb(251 114 134 / 0.22);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding: 1rem 0 calc(var(--bar-space) + 0.5rem);
+    @media (width >= 64rem) {
+      scroll-padding-top: 6rem;
+    }
+    @media (pointer: coarse) {
+      /* Swiping back past the first photo or tree must not leave the site. */
+      overscroll-behavior-x: none;
+      /* The page behind a pop-up stays still. */
+      &:has(dialog[open]) {
+        overflow: hidden;
+      }
+    }
+  }
+  body {
+    background: linear-gradient(var(--color-blush), var(--color-blush-deep));
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+  button {
+    cursor: pointer;
+  }
+  button,
+  a,
+  label {
+    touch-action: manipulation; /* no zoom on a quick double tap */
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-crimson);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-cloud);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.2s,
+      transform 0.1s;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  .btn-primary {
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-green) 95%, var(--color-cloud)),
+      var(--color-green) 55%
+    );
+    color: var(--color-cloud);
+    box-shadow: 0 8px 18px rgb(15 90 52 / 0.3);
+  }
+  .btn-primary:active:not(:disabled) {
+    background: var(--color-green-deep);
+  }
+  .btn:disabled {
+    background: var(--color-disabled);
+    color: var(--color-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .btn-outline {
+    background: var(--color-cloud);
+    color: var(--color-green-deep);
+    border: 2.5px solid var(--color-green);
+  }
+  .btn-outline:active {
+    background: var(--color-mint);
+  }
+  /* A touch screen would keep the hover color after a tap. */
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      background: var(--color-green-deep);
+    }
+    .btn-outline:hover {
+      background: var(--color-mint);
+    }
+  }
+  .count-pill {
+    font-family: var(--font-sans);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--color-butter);
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .field {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-field);
+    background: var(--color-cloud);
+    font-size: 16px; /* smaller makes iPhones zoom in when you tap the box */
+  }
+  .field:focus {
+    border-color: var(--color-crimson);
+    outline: 1px solid var(--color-crimson);
+  }
+  /* The short line under a heading. */
+  .lead {
+    color: var(--color-berry);
+    font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .section-heading {
+    color: var(--color-crimson);
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 400; /* Caprasimo has one weight, already bold */
+    line-height: 1.1;
+  }
+
+  /* Pop-up card: middle of the screen on a computer, slides up from the bottom on phones. */
+  .dialog {
+    outline: none;
+    width: min(100%, 34rem);
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: auto;
+    padding: 1.5rem;
+    overflow: auto;
+    border-radius: var(--radius-card);
+    background: var(--color-cloud);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-soft);
+    overscroll-behavior: contain;
+  }
+  .dialog-wide {
+    /* As wide as the photo, which is never taller than the screen (see EventPhoto). */
+    width: min(100% - 2rem, 64rem, max(34rem, (90dvh - 14rem) * 1.6 + 3rem));
+  }
+  .dialog::backdrop {
+    background: rgb(254 224 222 / 0.8);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .dialog[open] {
+    animation: dialog-in 0.2s ease-out;
+  }
+  @media (max-width: 639px) {
+    .dialog:not(.dialog-wide) {
+      margin-bottom: 0;
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+      --dialog-from: 100%;
+    }
+  }
+
+  /* Mouse computers only: phones would pay for it in every frame, to move a cloud 10-20px in a minute. */
+  @media (pointer: fine) {
+    .drift {
+      animation: drift 70s ease-in-out infinite alternate;
+    }
+  }
+  .flake {
+    position: absolute;
+    top: -32px;
+    animation: snow linear infinite;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--dialog-from, 12px));
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-2.5%);
+  }
+  to {
+    transform: translateX(2.5%);
+  }
+}
+@keyframes snow {
+  to {
+    transform: translate(var(--sway), calc(100vh + 64px)) rotate(var(--turn));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .flake {
+    display: none;
+  }
+}

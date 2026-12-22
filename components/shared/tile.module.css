@@ -1,0 +1,152 @@
+.tags,
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  align-items: start; /* each one is as long as its own text */
+  column-gap: var(--gap);
+  --gap: 1.75rem;
+}
+.tags {
+  row-gap: 1.5rem;
+}
+.notes {
+  row-gap: 1.75rem;
+}
+
+/* A gift tag hanging from a cord. Every tag draws its own piece of the cord, up to its neighbor's. */
+.hanging {
+  position: relative;
+  padding-top: 40px;
+}
+.cord {
+  position: absolute;
+  top: 0;
+  left: calc(var(--gap) / -2);
+  width: calc(100% + var(--gap));
+  height: 20px;
+  overflow: visible;
+}
+.ribbon {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 32px);
+  width: 64px;
+  height: 74px;
+  overflow: visible;
+}
+/* A plain box shadow behind the cut shape: a filter here is redrawn for every tile while scrolling. */
+.shadow {
+  position: relative;
+}
+.shadow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Rounded just enough to stay under the 44px cut corners. */
+  border-radius: 75px 75px var(--radius-card) var(--radius-card);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-berry) 20%, transparent);
+}
+.notes > .shadow::before {
+  border-radius: 6px 78px 6px 6px;
+}
+.tag {
+  padding: 54px 1.5rem 1.25rem;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  clip-path: polygon(
+    44px 0,
+    calc(100% - 44px) 0,
+    100% 44px,
+    100% 100%,
+    0 100%,
+    0 44px
+  );
+}
+.hole {
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 14px);
+  width: 28px;
+  height: 28px;
+  border: 5px solid var(--color-butter);
+  border-radius: 50%;
+  background: var(--color-blush-deep);
+}
+
+/* A sheet with the creases of the paper plane, all from its nose, and one corner turned over. */
+.paper {
+  --fold: 46px;
+  --crease: color-mix(in srgb, var(--accent) 9%, transparent);
+  position: relative;
+  padding: 1.25rem 1.5rem;
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--sheet)
+    conic-gradient(
+      from 90deg at 50% 0,
+      transparent 45deg,
+      var(--crease) 0 67.5deg,
+      transparent 0 90deg,
+      var(--crease) 0 112.5deg,
+      transparent 0 135deg,
+      var(--crease) 0
+    );
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--fold)) 0,
+    100% var(--fold),
+    100% 100%,
+    0 100%
+  );
+}
+.plane {
+  color: var(--accent);
+}
+.wing {
+  fill: color-mix(in srgb, currentColor 75%, var(--color-ink));
+}
+/* Five colors, so with two or three notes in a row the same one never lines up. */
+.notes > * {
+  --sheet: var(--color-butter);
+  --accent: var(--color-berry);
+  --ink: var(--color-ink);
+}
+.notes > :nth-child(5n + 2) {
+  --sheet: var(--color-mint);
+  --accent: var(--color-green);
+}
+.notes > :nth-child(5n + 3) {
+  --sheet: var(--color-coral);
+  --accent: var(--color-berry);
+}
+.notes > :nth-child(5n + 4) {
+  --sheet: var(--color-cloud);
+  --accent: var(--color-crimson);
+}
+.notes > :nth-child(5n) {
+  --sheet: var(--color-green);
+  --accent: var(--color-butter);
+  --ink: var(--color-cloud);
+}
+.paper::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  border-bottom-left-radius: 8px;
+  background: var(--accent);
+}
+.notes > * {
+  transition: translate 0.2s;
+}
+@media (hover: hover) {
+  .notes > :hover {
+    translate: 0 -4px;
+  }
+}
+/* The same goal in a pop-up, on paper of the same color. */
+.opened {
+  background: var(--sheet);
+  color: var(--ink);
+}
