@@ -17,9 +17,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // "Open image in new tab" shows the picture instead of downloading it. Safe here: only our own photos, no SVG.
-  // The quality is part of each picture's address: changing it from 75 made browsers drop copies saved with the old setting.
-  images: { contentDispositionType: "inline", qualities: [80] },
+  // Sends our photos as they are, already small. Vercel's free plan limits how many it resizes and serves,
+  // and past that limit photos stop loading.
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {
