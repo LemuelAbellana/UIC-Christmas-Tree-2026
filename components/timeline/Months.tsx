@@ -44,7 +44,7 @@ export function Months({
           aria-labelledby={`tab-${i + 1}`}
           hidden={i + 1 !== open}
           // Always as tall as the tallest month, so the buttons below stay under the thumb. Computers wrap the photos instead.
-          className={`${styles.panel} flex min-h-[34rem] flex-col sm:min-h-[35.5rem] lg:pointer-fine:min-h-0`}
+          className={`${styles.panel} flex min-h-[39rem] flex-col sm:min-h-[40rem] lg:pointer-fine:min-h-0`}
         >
           <h3
             id={`month-${i + 1}-name`}

@@ -56,7 +56,7 @@ export function EventPhoto({
               width={1600}
               height={1000}
               sizes="(min-width: 1088px) 976px, 90vw"
-              className="bg-peach sm:rounded-field -mx-6 h-auto w-[calc(100%+3rem)] max-w-none sm:mx-auto sm:w-full sm:max-w-[calc((90dvh-14rem)*1.6)]"
+              className="bg-peach sm:rounded-field -mx-6 h-auto w-[calc(100%+3rem)] max-w-none sm:mx-auto sm:w-full sm:max-w-[calc((90dvh-18rem)*1.6)]"
             />
             <p className="font-hand text-green-deep mx-auto mt-4 max-w-2xl text-center text-xl leading-snug text-balance sm:text-2xl">
               {description}

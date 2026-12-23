@@ -85,6 +85,16 @@ export const GROUPS: Group[] = [
         photo: "rafael-miguel-maniquiz.webp",
       },
       { name: "Angelo Gatan", role: "Core Member", photo: "angelo-gatan.webp" },
+      {
+        name: "Art Xenos Guadalquiver",
+        role: "Core Member",
+        photo: "art-xenos-guadalquiver.webp",
+      },
+      {
+        name: "Gian Jedric Galagar",
+        role: "Core Member",
+        photo: "gian-jedric-galagar.webp",
+      },
     ],
   },
   {

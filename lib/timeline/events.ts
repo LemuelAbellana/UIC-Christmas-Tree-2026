@@ -16,6 +16,7 @@ export type TimelineEvent = {
 
 export async function getEvents(): Promise<TimelineEvent[]> {
   const visitorId = await getVisitorId();
+  // shortcut: IGNITE opened July but has a later id; add a position column if more events need moving.
   return db()<TimelineEvent[]>`
     select e.id, e.slug, e.month, e.title, e.partners, e.description, e.photo_alt,
       count(a.visitor_id)::int as count,
@@ -23,6 +24,6 @@ export async function getEvents(): Promise<TimelineEvent[]> {
     from events e
     left join event_attendees a on a.event_id = e.id
     group by e.id
-    order by e.month, e.id
+    order by e.month, e.slug = 'ignite-26-ftpo' desc, e.id
   `;
 }
