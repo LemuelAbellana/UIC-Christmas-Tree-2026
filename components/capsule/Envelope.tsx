@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { FloatingCloud } from "@/components/shared/Clouds";
-import { startJingle, stopJingle } from "@/components/shared/Music";
+import { startJingle, stopJingle } from "@/components/shared/Jingle";
 import { prefersStill } from "@/components/three/stage";
 import { sealGoal } from "@/lib/capsule/actions";
 import { GOAL_MAX } from "@/lib/capsule/goal";

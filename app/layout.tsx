@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caprasimo, Figtree, Patrick_Hand } from "next/font/google";
 import { Footer } from "@/components/shared/Footer";
-import { Music } from "@/components/shared/Music";
+import { Jingle } from "@/components/shared/Jingle";
 import { Rise } from "@/components/shared/Rise";
 import { Snow } from "@/components/shared/Snow";
 import { TopBar } from "@/components/shared/TopBar";
@@ -50,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
-        <Music />
+        <Jingle />
         <Rise />
         <Snow />
       </body>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
-import { startJingle, stopJingle } from "@/components/shared/Music";
+import { startJingle, stopJingle } from "@/components/shared/Jingle";
 import { AUDIENCES, type Audience } from "@/lib/audience";
 import { countChars, NAME_MAX } from "@/lib/submission";
 import { hangOrnament } from "@/lib/tree/actions";

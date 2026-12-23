@@ -83,7 +83,7 @@ app/          Pages
 components/   What you see on the pages, grouped by part of the site
 lib/          Logic, limits, and reading and saving data
 db/           SQL files for the tables and events
-public/       Photos, logos and music
+public/       Photos, logos and sounds
 scripts/      The script that prepares the events
 ```
 

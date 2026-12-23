@@ -150,37 +150,18 @@ atEverySize((size, tap) => {
     });
   });
 
-  test("hanging plays a jingle, then the song goes on", async ({ page }) => {
-    test.skip(size !== "computer");
-    await page.goto("/");
-    await tap(openForm(page)); // the first tap starts the song
-    await expect.poll(() => playing(page)).toEqual(["/music/we-wish-you.mp3"]);
-    await form(page).getByLabel("Your message").fill("Hello with a jingle");
-    await tap(form(page).getByRole("button", { name: "Hang it" }));
-    await expect.poll(() => playing(page)).toEqual(["/music/hang.mp3"]);
-    await expect(form(page)).toBeHidden();
-    await expect.poll(() => playing(page)).toEqual(["/music/we-wish-you.mp3"]);
-  });
-
-  test("hanging plays its jingle with the music off, and the music stays off", async ({
+  test("hanging plays a jingle, and it is quiet before and after", async ({
     page,
   }) => {
     test.skip(size !== "computer");
     await page.goto("/");
-    const button = page.getByRole("button", { name: "Christmas music" });
-    await tap(button);
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await tap(button);
     await tap(openForm(page));
-    await form(page).getByLabel("Your message").fill("Hello without the song");
+    await form(page).getByLabel("Your message").fill("Hello with a jingle");
+    expect(await playing(page)).toEqual([]);
     await tap(form(page).getByRole("button", { name: "Hang it" }));
     await expect.poll(() => playing(page)).toEqual(["/music/hang.mp3"]);
-    await expect(button).toHaveAttribute("aria-pressed", "false");
     await expect(form(page)).toBeHidden();
     await expect.poll(() => playing(page)).toEqual([]);
-    await page.waitForTimeout(500); // the song would come back just after the jingle
-    expect(await playing(page)).toEqual([]);
-    await expect(button).toHaveAttribute("aria-pressed", "false");
   });
 });
 
